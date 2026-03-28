@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 상담 프로그램 🌱</title>
+    <style>
+        /* 따뜻하고 감성적인 디자인 */
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background-color: #fff9f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #8d6e63; font-size: 2.5rem; margin-bottom: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.05); }
+        .subtitle { color: #a1887f; font-size: 1.1rem; }
+
+        /* 메인 레이아웃 */
+        .container {
+            display: flex;
+            width: 95%;
+            max-width: 1100px;
+            gap: 25px;
+            height: 550px;
+        }
+
+        .card {
+            flex: 1;
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(141, 110, 99, 0.08);
+            border: 2px solid #ffe0b2;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        h2 { color: #af897e; font-size: 1.3rem; margin-top: 0; display: flex; align-items: center; gap: 8px; }
+
+        textarea {
+            flex: 1;
+            border: 1px solid #f3e5f5;
+            border-radius: 18px;
+            padding: 20px;
+            font-size: 1.1rem;
+            resize: none;
+            outline: none;
+            background-color: #fafafa;
+            color: #5d4037;
+            line-height: 1.7;
+        }
+
+        .btn-submit {
+            background-color: #ffb74d;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(255, 183, 77, 0.3);
+        }
+
+        .btn-submit:hover { background-color: #ffa726; transform: translateY(-2px); }
+        .btn-submit:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* AI 답변 박스 */
+        #ai-response {
+            flex: 1;
+            padding: 20px;
+            background-color: #fffde7;
+            border-radius: 20px;
+            color: #5d4037;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        /* 음악 컨트롤러 */
+        .music-panel {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 2px solid #ffe0b2;
+            z-index: 100;
+        }
+
+        .music-btn {
+            background: #ffcc80;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .decor { position: fixed; z-index: -1; font-size: 2.5rem; opacity: 0.4; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div class="decor" style="top: 8%; left: 6%;">🧸</div>
+    <div class="decor" style="top: 18%; right: 10%;">☁️</div>
+    <div class="decor" style="bottom: 12%; left: 8%;">✨</div>
+    <div class="decor" style="bottom: 20%; right: 4%;">🌿</div>
+
+    <header>
+        <h1>🌱 학생 상담 프로그램</h1>
+        <p class="subtitle">너의 곁에는 항상 내가 있어. 음악과 함께 마음을 열어봐. 💌</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>✍️ 나의 고민 적기</h2>
+            <textarea id="user-input" placeholder="요즘 어떤 점이 힘드니? 작은 이야기라도 좋아..."></textarea>
+            <button class="btn-submit" id="submit-btn" onclick="askAI()">AI 선생님과 대화하기</button>
+        </div>
+
+        <div class="card">
+            <h2>🤖 AI 선생님의 마음 배달</h2>
+            <div id="ai-response">
+                <div style="color: #bcaaa4; text-align: center; margin-top: 100px;">
+                    너의 소중한 고민을 기다리고 있어. ✨<br>
+                    (오른쪽 아래 버튼으로 힐링 음악을 켤 수 있어!)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgm" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-panel">
+        <span style="font-size: 0.9rem; color: #8d6e63; font-weight: bold;">Healing Music 🎶</span>
+        <button class="music-btn" onclick="toggleMusic()" id="music-icon">▶️</button>
+    </div>
+
+    <script>
+        // 1. 음악 제어 로직
+        const bgm = document.getElementById('bgm');
+        const musicIcon = document.getElementById('music-icon');
+        bgm.volume = 0.4; // 배경음악 볼륨 적절히 조절
+
+        function toggleMusic() {
+            if (bgm.paused) {
+                bgm.play();
+                musicIcon.innerText = "⏸️";
+            } else {
+                bgm.pause();
+                musicIcon.innerText = "▶️";
+            }
+        }
+
+        // 2. 상담 및 랜덤 답변 로직
+        function askAI() {
+            const input = document.getElementById('user-input').value;
+            const responseArea = document.getElementById('ai-response');
+            const btn = document.getElementById('submit-btn');
+
+            if (!input.trim()) {
+                alert("고민을 입력해 주세요! 😊");
+                return;
+            }
+
+            btn.disabled = true;
+            responseArea.innerHTML = "너의 소중한 마음을 깊이 생각하는 중이야... 💭";
+
+            setTimeout(() => {
+                let response = "";
+                const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+                // --- 데이터베이스 (랜덤 답변 모음) ---
+                const studyResponses = [
+                    "📝 **공부하느라 정말 고생 많았어.**\n\n점수가 네 가치를 결정하지 않는다는 걸 기억해줘. 오늘 하루 최선을 다한 너 자신에게 '수고했어'라고 말해주는 건 어떨까? ✨",
+                    "📖 **학업 부담이 많이 크구나.**\n\n때로는 멀리 가기 위해 잠시 멈춰 서는 것도 필요해. 오늘 밤은 책을 덮고 푹 자보는 건 어떨까? 넌 충분히 잘하고 있어.",
+                    "✍️ **시험 점수보다 네 노력이 훨씬 반짝여.**\n\n지금 당장 결과가 안 보여도 네가 쌓아온 시간은 헛되지 않아. 조급해하지 말고 너만의 속도로 가보자!"
+                ];
+
+                const breakUpResponses = [
+                    "💔 **마음이 정말 많이 아프겠다... 그동안 얼마나 소중했니.**\n\n억지로 괜찮은 척하지 않아도 돼. 지금은 네 마음을 가장 먼저 아껴주자. 시간이 흐르면 이 아픔도 너를 더 단단하게 만들어줄 거야. 힘내!",
+                    "🌧️ **이별의 슬픔은 누구에게나 감당하기 힘든 파도 같아.**\n\n네 잘못이 아니야. 인연이 잠시 머물다 간 자리에는 더 깊어진 네 마음이 남을 거야. 내가 네 곁에 있을게.",
+                    "🧸 **많이 울어도 괜찮아.**\n\n소중한 사람을 보낸 슬픔은 네가 그만큼 따뜻한 사람이었기 때문이야. 오늘 밤은 따뜻한 차 한 잔 마시며 마음을 달래보자."
+                ];
+
+                const loveResponses = [
+                    "💖 **두근거리는 마음, 사랑이 시작되었나 봐!**\n\n누군가를 좋아하는 마음은 세상을 참 반짝이게 만들어주지. 네 예쁜 사랑이 행복한 결실을 맺길 기도할게! 🥰",
+                    "💌 **고백을 고민하고 있구나! 정말 용기 있는 일이야.**\n\n결과보다 소중한 건 네가 진심을 다하고 있다는 거야. 네 예쁜 마음이 그 사람에게 닿을 수 있게 응원할게! ✨",
+                    "🌷 **사랑에 빠진 너의 마음이 참 아름다워.**\n\n누군가를 생각하며 미소 짓는 그 시간들을 소중히 여겨줘. 너의 사랑은 너를 더 빛나게 해줄 거야."
+                ];
+
+                const friendResponses = [
+                    "🤝 **인간관계는 어른들에게도 참 어려운 숙제야.**\n\n네 진심이 전달되지 않아 속상했겠구나. 잠시 거리를 두고 마음을 정리해보는 것도 좋아. 널 아끼는 사람은 결국 네 곁에 남을 거야. 🧡",
+                    "🌱 **친구랑 다퉜니? 속상한 마음 다 이해해.**\n\n먼저 사과할 용기나, 기다려줄 인내심이 필요한 때일 수도 있어. 네 진심은 결국 통하게 되어 있어. 너무 걱정 마.",
+                    "🌈 **사람 사이는 비 온 뒤 맑아지는 하늘 같아.**\n\n지금의 갈등이 서로를 더 잘 이해하는 계기가 될 수 있을 거야. 조금만 마음의 여유를 가져보자."
+                ];
+
+                const generalResponses = [
+                    "🌱 **네 이야기를 들려줘서 정말 고마워.**\n\n말하는 것만으로도 마음이 조금은 가벼워졌길 바라. 넌 정말 소중한 사람이고, 내가 항상 여기서 널 응원하고 있을게. ✨",
+                    "🍭 **달콤한 위로가 필요한 하루였구나.**\n\n힘든 일이 있었다면 다 잊고 오늘은 푹 쉬길 바라. 넌 충분히 사랑받을 자격이 있는 멋진 사람이야.",
+                    "🧸 **고민이 많았지? 혼자 끙끙 앓지 마.**\n\n네가 어떤 선택을 하든 난 네 편이야. 천천히 가도 괜찮으니 너 자신을 믿어봐."
+                ];
+
+                // --- 분석 로직 ---
+                if (input.includes("헤어") || input.includes("이별") || input.includes("차였")) {
+                    response = getRandom(breakUpResponses);
+                } else if (input.includes("사랑") || input.includes("좋아") || input.includes("짝사랑") || input.includes("남친") || input.includes("여친") || input.includes("고백")) {
+                    response = getRandom(loveResponses);
+                } else if (input.includes("성적") || input.includes("시험") || input.includes("공부") || input.includes("수행")) {
+                    response = getRandom(studyResponses);
+                } else if (input.includes("친구") || input.includes("싸움") || input.includes("절교")) {
+                    response = getRandom(friendResponses);
+                } else {
+                    response = getRandom(generalResponses);
+                }
+
+                // 답변 출력
+                responseArea.innerText = response;
+                btn.disabled = false;
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
